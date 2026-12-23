@@ -4,7 +4,7 @@ A bilingual (Puerto Rican Spanish / English) voice assistant that turns a phone 
 
 A caller dials a Twilio number, talks to an ElevenLabs conversational agent, looks up a delivery by reference, and either confirms the scheduled window or requests one of the offered alternatives. Each explicitly confirmed decision is written to Cloudflare D1 and shows up on a live dispatch board. A change request never moves the delivery; it is recorded as pending human review.
 
-> **This repository is a sandbox.** It contains only synthetic records (`DEMO-001`, `DEMO-002`, `DEMO-003`). It holds no customer data, no credentials and no production code.
+> **This repository is a sandbox.** It contains only synthetic records (`DEMO-001` to `DEMO-030`). It holds no customer data, no credentials and no production code.
 
 ## How it works
 
@@ -48,7 +48,7 @@ Conversation and speech live in the agent. Validation, state and the audit trail
 
 ```
 src/worker.js                 Cloudflare Worker (no dependencies)
-schema.sql                    D1 table + three synthetic deliveries
+schema.sql                    D1 table + 30 synthetic deliveries (idempotent)
 test/worker.test.mjs          Node test suite (SQLite shim for D1, mocked ElevenLabs)
 docs/DEPLOY.md                Step-by-step deployment
 docs/AGENT_PROMPT.md          System prompt and tool contract for the ElevenLabs agent
@@ -97,6 +97,18 @@ Then:
 | `ELEVENLABS_API_KEY` | secret | Restricted key with only the scope needed for register-call |
 | `DEMO_TOOL_TOKEN` | secret | Long random string; the same value goes in the ElevenLabs secret |
 
+## Test references
+
+The sandbox ships 30 synthetic deliveries. Each one accepts **one** final decision (confirm or request a change) and there is no reset, so every tester should use a reference nobody has used yet.
+
+| Range | Use |
+|---|---|
+| `DEMO-001` – `DEMO-003` | Already decided during development |
+| `DEMO-004` | Reserved for the demo video |
+| `DEMO-005` – `DEMO-030` | Free for testers and judges |
+
+To add more, append rows to `schema.sql` and re-run it; existing rows are left untouched.
+
 ## Security notes
 
 - Never commit `wrangler.toml`, `.dev.vars` or any real token; `.gitignore` excludes them.
@@ -104,6 +116,8 @@ Then:
 - Caller ID can be spoofed. Do not use caller-ID allowlists to protect real data; this sandbox exposes only synthetic records.
 - `explicit_confirmation` is set by the language model after the caller agrees. The backend validates the request shape but cannot verify speech, which is why change requests stay pending human review.
 - Twilio and ElevenLabs may keep call audio and transcripts according to your account settings. Check them before public testing.
+- For a public demo agent, set a daily call limit and a concurrency limit, a maximum call duration, and short retention (or no audio recording). If the ElevenLabs workspace sends post-call webhooks to other systems, override them on the demo agent so test transcripts stay out of those systems.
+- Expose only a dedicated demo number. Do not route a demo through a line that also serves real callers.
 
 ## License
 

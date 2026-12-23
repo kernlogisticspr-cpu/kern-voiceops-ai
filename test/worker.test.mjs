@@ -56,3 +56,13 @@ test('unconfigured environment fails closed and invalid references rejected',asy
  assert.equal((await handle(request('/tools/lookup',{reference:'DEMO-001'}),{DB:env.DB})).status,401);
  }finally{db.close();}
 });
+test('schema seeds DEMO-001..DEMO-030 and is safe to re-run',async()=>{
+ const {db,env}=fixture();try{
+ db.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+ const refs=db.prepare('SELECT reference FROM demo_deliveries ORDER BY reference').all().map(r=>r.reference);
+ assert.equal(refs.length,30);assert.equal(refs[0],'DEMO-001');assert.equal(refs[29],'DEMO-030');
+ assert.ok(db.prepare("SELECT COUNT(*) c FROM demo_deliveries WHERE status<>'awaiting_confirmation' OR revision<>0").get().c===0);
+ const r=await (await handle(request('/tools/lookup',{reference:'demo-030'}),env)).json();assert.equal(r.delivery.reference,'DEMO-030');
+ assert.equal((await handle(request('/tools/lookup',{reference:'DEMO-031'}),env)).status,404);
+ }finally{db.close();}
+});

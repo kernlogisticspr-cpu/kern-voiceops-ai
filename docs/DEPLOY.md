@@ -9,7 +9,7 @@ Dashboard: Storage & databases → D1 → Create database (for example `voiceops
 SELECT reference, status FROM demo_deliveries ORDER BY reference;
 ```
 
-All three rows should be `awaiting_confirmation`. The script never deletes or overwrites rows.
+All 30 rows (`DEMO-001` to `DEMO-030`) start as `awaiting_confirmation`. The script never deletes or overwrites rows, so you can re-run it on an existing sandbox database to add missing references.
 
 Wrangler: `npx wrangler d1 create voiceops-sandbox-db` then `npx wrangler d1 execute voiceops-sandbox-db --remote --file=schema.sql`.
 
@@ -50,7 +50,7 @@ The Worker validates the signature, calls `https://api.elevenlabs.io/v1/convai/t
 ## 7. Smoke tests
 1. `GET /health` → telephony and tools configured.
 2. Unsigned `POST /twilio/inbound` → `403 invalid_twilio_signature`.
-3. Call the number, ask for `DEMO-003`, confirm or request a change, and watch the board update.
+3. Call the number, ask for an unused reference (for example `DEMO-010`), confirm or request a change, and watch the board update.
 
 ## Local tests
 `npm test` (Node.js 22.13+). Uses a SQLite shim for D1 and a mocked ElevenLabs response.
