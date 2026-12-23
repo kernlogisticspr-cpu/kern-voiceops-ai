@@ -1,0 +1,16 @@
+# Copy to wrangler.toml and replace every <PLACEHOLDER>. Never commit the real file.
+name = "voiceops-sandbox"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "voiceops-sandbox-db"
+database_id = "<YOUR_D1_DATABASE_ID>"
+
+[vars]
+PUBLIC_BASE_URL = "https://<your-worker>.<your-subdomain>.workers.dev"
+ELEVENLABS_AGENT_ID = "<YOUR_SANDBOX_AGENT_ID>"
+
+# Secrets: set with `npx wrangler secret put <NAME>`, never here.
+#   TWILIO_AUTH_TOKEN, ELEVENLABS_API_KEY, DEMO_TOOL_TOKEN

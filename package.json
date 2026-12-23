@@ -1,0 +1,12 @@
+{
+  "name": "kern-voiceops-ai-sandbox",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voice dispatch-confirmation demo: Twilio Voice + ElevenLabs agent + Cloudflare Worker and D1, synthetic data only.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test test/worker.test.mjs"
+  }
+}
